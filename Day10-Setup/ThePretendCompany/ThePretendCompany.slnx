@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TCPData/TCPData.csproj" />
+  <Project Path="TcpExtensions/TcpExtensions.csproj" />
+  <Project Path="ThePretendCompany/ThePretendCompany.csproj" />
+</Solution>
