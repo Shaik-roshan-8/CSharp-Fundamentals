@@ -1,0 +1,16 @@
+﻿
+
+Day 03 example 2 till line 83 took 23 lines using linq 
+-----------------------------------------------------------------------------------------------------------------------------------
+Day 08 word counter till line 83 lines , took 21 lines using linq 
+----------------------------------------------------------------------------------------------------------------------------------
+Day 05 statistics to 118 lines , took 36 lines using linq 
+
+The thing is with LINQ we can reduce the lines and linq is a better coice. but for a long linq query it reduces readability if 
+working with team ,
+we can deep dive into the loop and explore what is happening . 
+
+Learnings from ai : we can pass only 1 time using loop example fors um and count we have to pass 2 times for linq
+a loop can stop early using break 
+if we need break or if we need result for next operation the loop is better choice because it remembers like sum in lionq recounts , but if we use a variable 
+to store sum it wont sum all the values in array .
