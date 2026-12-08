@@ -160,9 +160,11 @@ class Order
             }).OrderByDescending(r => r.revenue).ToList();
 
         Console.WriteLine("\nRevenue by city");
+        Console.WriteLine($"{"City",-12} {"Revenue",14} ");
+        Console.WriteLine(new string('-', 26));
         foreach( var r in revenueByCity)
         {
-            Console.WriteLine($"{r.city} generated {r.revenue} ");
+            Console.WriteLine($"{r.city,-12} generated {r.revenue,-14} ");
         };
 
         // 2nd query top 5 units sold
@@ -184,8 +186,10 @@ class Order
             .ToList();
 
         Console.WriteLine("\nTop 5 products sold");
+        Console.WriteLine($"{"Product",-14}{"Units",8}");
+        Console.WriteLine(new string('-', 22));
         foreach (var t in topProducts)
-            Console.WriteLine($"{t.Name}: {t.Units} units");
+            Console.WriteLine($"{t.Name,-14}{t.Units,8}");
 
         //3rd query 
         //Customer who ordered more then 3 times
@@ -207,8 +211,10 @@ class Order
 
 
         Console.WriteLine("\nCustomers with more than 3 orders");
+        Console.WriteLine($"{"Customer",-12}{"Orders",8}");
+        Console.WriteLine(new string('-', 20));
         foreach (var f in frequentCustomers)
-            Console.WriteLine($"{f.Name}: {f.OrderCount} orders");
+            Console.WriteLine($"{f.Name,-12}{f.OrderCount,8}");
 
 
         // the average order  value per month
@@ -231,8 +237,14 @@ class Order
             .ToList();
 
         Console.WriteLine("\nAverage order value per month");
+        Console.WriteLine($"{"Month",-10}{"Average",16}");
+        Console.WriteLine(new string('-', 26));
         foreach (var m in avgByMonth)
-            Console.WriteLine($"{m.Year}-{m.Month:00}: {m.AverageOrderValue:F2}");
+        {
+            string month = $"{m.Year}-{m.Month:00}";
+            Console.WriteLine($"{month,-10}{m.AverageOrderValue,16:F2}");
+        }
+
 
         //Products never ordered
         // creating a list and storing distinct product ids which are ordered and then checking does the id exist 
@@ -246,9 +258,11 @@ class Order
             .Where(p => !orderedProductIds.Contains(p.Id)) 
             .ToList();
 
-        Console.WriteLine("\nProducts never ordered ");
+        Console.WriteLine("\nProducts never ordered");
+        Console.WriteLine($"{"Product",-14}");
+        Console.WriteLine(new string('-', 14));
         foreach (var p in neverOrdered)
-            Console.WriteLine(p.Name);
+            Console.WriteLine($"{p.Name,-14}");
 
         //the single highest-value order with its customer name
         // groupby customer name , sumup total , arrange ,== this works for most spent customer 
@@ -259,7 +273,10 @@ class Order
             .First();
 
         Console.WriteLine("\nHighest-value order");
-        Console.WriteLine($"Order {biggestOrder.OrderId} by {biggestOrder.CustomerName}: {biggestOrder.Total} ");
+        Console.WriteLine($"{"Order",-8}{"Customer",-12}{"Total",12}");
+        Console.WriteLine(new string('-', 32));
+        Console.WriteLine($"{biggestOrder.OrderId,-8}{biggestOrder.CustomerName,-12}{biggestOrder.Total,12:F2}");
+
 
         //revenue split by product category with percentages of the total.
         //Grouping by category , summing the total revenue and finding percentage
@@ -285,10 +302,63 @@ class Order
             .ToList();
 
         Console.WriteLine("\nRevenue by category");
+        Console.WriteLine($"{"Category",-14}{"Revenue",14}{"Percent",10}");
+        Console.WriteLine(new string('-', 38));
         foreach (var c in revenueByCategory)
-            Console.WriteLine($"{c.Category}: {c.Revenue} ({c.Percent:F2}%)");
+        {
+            string pct = $"{c.Percent:F2}%";
+            Console.WriteLine($"{c.Category,-14}{c.Revenue,14:F2}{pct,10}");
+        }
 
+        // 3rd question
+        int pageSize = 10;
+        int pageNumber = 2;
 
+        var page = orderInfo
+            .OrderBy(x => x.OrderId)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
 
+        Console.WriteLine($"\nOrders - page {pageNumber}");
+        foreach (var o in page)
+            Console.WriteLine($"Order {o.OrderId} | {o.CustomerName} | {o.Date:yyyy-MM-dd} | {o.Total}");
+
+        //method syntax and query syntax 
+
+        var frequentMethod = orders
+            .GroupBy(o => o.CustomerId)
+            .Where(g => g.Count() > 3)
+            .Join(customers,
+            g => g.Key,
+            c => c.Id,
+            (g, c) => new
+            {
+                Name = c.Name,
+                OrderCount = g.Count()
+            })
+            .OrderByDescending(x => x.OrderCount) 
+            .ToList();
+
+        // query syntax
+
+        var frequentQuery = (
+            from  o in orders
+            group o by o.CustomerId into g
+            where g.Count() > 3 
+            join c in customers on g.Key equals c.Id
+            orderby g.Count() descending
+            select new
+            {
+                Name = c.Name,
+                OrderCount = g.Count()
+            })
+            .ToList();
+    
+
+        // here the query syntax is more readable because it looks like a sentence and also the syntax for join is clean to read and with
+        //method syntax there is the chances of confusing like which letter belongs to which list .
+
+                
     }
 }
